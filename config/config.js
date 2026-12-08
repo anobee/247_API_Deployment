@@ -8,9 +8,18 @@ const config = {
   port: process.env.DB_PORT || 5432,
   dialect: process.env.DB_DIALECT || "postgres",
 };
+const production ={
+  use_env_variable: "POSTGRESS_URL",
+  dialect: "postgres",
+  dialectOptions: {
+    ssl: {
+      require: true,
+    }
+  }
+}
 
 module.exports = {
   development: config,
   test: config,
-  production: config,
+  production: production
 };

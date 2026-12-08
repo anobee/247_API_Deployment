@@ -10,6 +10,9 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+let databaseReady = false;
+let databasepromise = null;
+
 // Root Route
 app.get("/", (req, res) => {
     res.status(200).json({
@@ -32,6 +35,8 @@ app.use((err, req, res, next) => {
     console.error("Global error:", err);
     res.status(err.status || 500).json({
         message: err.message || "Internal server error"
+    
+    
     });
 });
 
@@ -41,9 +46,14 @@ async function startServer() {
         await connectDB();
         app.listen(PORT, () => {
             console.log(`Server is running on port ${PORT}`);
+            databaseReady = true;
+            databasepromise = connectDB(); 
         });
     } catch (error) {
         console.error("Failed to start server due to database error:", error.message);
+        databasepromise = null;
+        return res.status(500).json
+            ({ message: "Database connection failed", error: error.message });
         app.listen(PORT, () => {
             console.log(`Server is running on port ${PORT} (Database connection pending/failed)`);
         });
