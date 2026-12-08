@@ -10,8 +10,22 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-let databaseReady = false;
-let databasepromise = null;
+let databasePromise;
+
+async function ensureDatabaseConnection(req, res, next) {
+    try {
+        if (!databasePromise) {
+            databasePromise = connectDB().catch((error) => {
+                databasePromise = null;
+                throw error;
+            });
+        }
+        await databasePromise;
+        next();
+    } catch (error) {
+        next(error);
+    }
+}
 
 // Root Route
 app.get("/", (req, res) => {
@@ -21,9 +35,9 @@ app.get("/", (req, res) => {
     });
 });
 
-// Mount Routes (supports /komik and /api/komik for Postman compatibility)
-app.use("/api", apiRoutes);
-app.use("/", apiRoutes);
+// Support both /komik and /api/komik paths.
+app.use("/api", ensureDatabaseConnection, apiRoutes);
+app.use("/", ensureDatabaseConnection, apiRoutes);
 
 // 404 Route Handler
 app.use((req, res, next) => {
@@ -40,28 +54,10 @@ app.use((err, req, res, next) => {
     });
 });
 
-// Database connection & Server initialization
-async function startServer() {
-    try {
-        await connectDB();
-        app.listen(PORT, () => {
-            console.log(`Server is running on port ${PORT}`);
-            databaseReady = true;
-            databasepromise = connectDB(); 
-        });
-    } catch (error) {
-        console.error("Failed to start server due to database error:", error.message);
-        databasepromise = null;
-        return res.status(500).json
-            ({ message: "Database connection failed", error: error.message });
-        app.listen(PORT, () => {
-            console.log(`Server is running on port ${PORT} (Database connection pending/failed)`);
-        });
-    }
-}
-
-if (process.env.NODE_ENV !== "test") {
-    startServer();
+if (require.main === module) {
+    app.listen(PORT, () => {
+        console.log(`Server is running on port ${PORT}`);
+    });
 }
 
 module.exports = app;

@@ -13,28 +13,15 @@ const pg = require('pg');
 
 let sequelize;
 if (config.use_env_variable) {
-  const connectionurl = process.env[config.use_env_variable];
-
-  const url = new URL(connectionurl);
-
-  url.searchParams.set('sslmode');
-
-  sequelize = new Sequelize(url.toString(), {
-    ...config,
-    dialect : 'postgres',
-    dialectmodule : pg,
-    dialectOptions: {
-      ssl: {
-        require: true,
-        rejectUnauthorized: false,
-      },
-    },
+  const connectionUrl = process.env[config.use_env_variable];
+  sequelize = new Sequelize(connectionUrl, {
+    dialect: 'postgres',
+    dialectModule: pg,
+    dialectOptions: config.dialectOptions,
   });
-
-
-  } else {
+} else {
   sequelize = new Sequelize(config.database, config.username, config.password, config);
-  }
+}
 
 fs
   .readdirSync(__dirname)

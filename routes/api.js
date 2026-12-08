@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 
-const komikController = require("../controllers/komikController");
+const komikController = require("../controllers/KomikController");
 const userController = require("../controllers/userControler");
 const authMiddleware = require("../middleware/authMiddleware");
 

@@ -8,12 +8,21 @@ const config = {
   port: process.env.DB_PORT || 5432,
   dialect: process.env.DB_DIALECT || "postgres",
 };
-const production ={
-  use_env_variable: "POSTGRESS_URL",
+const databaseUrlVariable = process.env.DATABASE_URL
+  ? "DATABASE_URL"
+  : process.env.POSTGRES_URL
+    ? "POSTGRES_URL"
+    : process.env.POSTGRESS_URL
+      ? "POSTGRESS_URL"
+      : undefined;
+const production = {
+  ...config,
+  use_env_variable: databaseUrlVariable,
   dialect: "postgres",
   dialectOptions: {
     ssl: {
       require: true,
+      rejectUnauthorized: false,
     }
   }
 }
