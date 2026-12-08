@@ -1,3 +1,4 @@
+<img width="1920" height="1200" alt="Screenshot (15)" src="https://github.com/user-attachments/assets/851cbbfb-13e9-4811-924b-531707ef95b7" />
 # Komik REST API
 
 Express API for managing comics, with JWT authentication for create, update, and delete operations.
